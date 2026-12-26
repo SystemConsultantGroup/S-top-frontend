@@ -1,0 +1,28 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  attestations: write
+  contents: read
+  id-token: write
+  packages: write
+
+jobs:
+  build-image:
+    uses: SystemConsultantGroup/kubernetes/.github/workflows/build-image.yaml@c8d64a48f2243073412f7c92e9c12c7070245974
+    with:
+      application: s-top
+      workload: fe
+      image: ghcr.io/systemconsultantgroup/s-top-fe
+      build_args: |
+        NEXT_PUBLIC_API_ENDPOINT=${{ vars.NEXT_PUBLIC_API_ENDPOINT }}
+        NEXT_PUBLIC_GA_ID=${{ vars.NEXT_PUBLIC_GA_ID }}
+        NEXT_PUBLIC_KAKAO_CLIENT_ID=${{ vars.NEXT_PUBLIC_KAKAO_CLIENT_ID }}
+        NEXT_PUBLIC_TOP_BANNER_TEXT=${{ vars.NEXT_PUBLIC_TOP_BANNER_TEXT }}
+        NEXT_PUBLIC_TOP_BANNER_URL=${{ vars.NEXT_PUBLIC_TOP_BANNER_URL }}
+    secrets:
+      KUBERNETES_APP_ID: ${{ secrets.KUBERNETES_APP_ID }}
+      KUBERNETES_APP_PRIVATE_KEY: ${{ secrets.KUBERNETES_APP_PRIVATE_KEY }}
