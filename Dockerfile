@@ -1,13 +1,29 @@
-FROM node:20-alpine as base
+FROM node:20-alpine AS base
+WORKDIR /app
+RUN chown 1000:1000 /app
+ENV HOME=/home/node
+USER 1000:1000
 
 FROM base AS dependencies
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
+COPY --chown=1000:1000 package*.json ./
+RUN HUSKY=0 npm install
 
 FROM base AS build
-WORKDIR /app
-COPY . .
-COPY --from=dependencies /app/node_modules ./node_modules
-RUN npm run build
+ARG NEXT_PUBLIC_API_ENDPOINT
+ARG NEXT_PUBLIC_GA_ID
+ARG NEXT_PUBLIC_KAKAO_CLIENT_ID
+ARG NEXT_PUBLIC_TOP_BANNER_TEXT
+ARG NEXT_PUBLIC_TOP_BANNER_URL
+ENV NEXT_PUBLIC_API_ENDPOINT=${NEXT_PUBLIC_API_ENDPOINT} \
+    NEXT_PUBLIC_GA_ID=${NEXT_PUBLIC_GA_ID} \
+    NEXT_PUBLIC_KAKAO_CLIENT_ID=${NEXT_PUBLIC_KAKAO_CLIENT_ID} \
+    NEXT_PUBLIC_TOP_BANNER_TEXT=${NEXT_PUBLIC_TOP_BANNER_TEXT} \
+    NEXT_PUBLIC_TOP_BANNER_URL=${NEXT_PUBLIC_TOP_BANNER_URL}
+COPY --chown=1000:1000 . .
+COPY --from=dependencies --chown=1000:1000 /app/node_modules ./node_modules
+RUN test -n "$NEXT_PUBLIC_API_ENDPOINT" && \
+    test -n "$NEXT_PUBLIC_KAKAO_CLIENT_ID" && \
+    npm run build
+
+EXPOSE 3000
 CMD ["npm", "start"]

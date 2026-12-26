@@ -1,5 +1,7 @@
 node_modules
+.next
 .idea
 .git
 .gitignore
+.env*
 *.md
