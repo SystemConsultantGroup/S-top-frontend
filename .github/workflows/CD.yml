@@ -15,7 +15,7 @@ jobs:
     uses: SystemConsultantGroup/kubernetes/.github/workflows/build-image.yaml@c8d64a48f2243073412f7c92e9c12c7070245974
     with:
       application: s-top
-      workload: fe
+      workload: frontend
       image: ghcr.io/systemconsultantgroup/s-top-fe
       build_args: |
         NEXT_PUBLIC_API_ENDPOINT=${{ vars.NEXT_PUBLIC_API_ENDPOINT }}
